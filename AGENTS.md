@@ -13,7 +13,7 @@ O dono do repositório está aprendendo. Codamos juntos, uma etapa por vez.
 - Faça mudanças pequenas e fáceis de revisar. Prefira vários passos curtos a um passo grande.
 - Explique decisões não óbvias em 1–2 frases. Não escreva comentários óbvios no código.
 - Não adicione dependências sem perguntar.
-- Faça um commit separado ao concluir cada etapa (depois que testes, lint e tipos passarem), sem esperar eu pedir. Use Conventional Commits em português (ex.: `chore: configura pytest`). Não faça push.
+- Faça um commit separado ao concluir cada etapa (depois que testes, lint e tipos passarem), sem esperar eu pedir. Use Conventional Commits em português (ex.: `chore: configura pytest`). Sem linha `Co-Authored-By` nem outra atribuição ao Claude: o autor é só eu. Não faça push.
 - Ao concluir uma etapa: diga como rodar e testar e sugira 1–2 leituras oficiais sobre o conceito. Peça para eu escrever a nota em `docs/learning/NN-tema.md`; você só revisa.
 
 ## Stack
