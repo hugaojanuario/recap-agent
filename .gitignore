@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dados reais (ver regras de dados no AGENTS.md)
+evals/dataset/
