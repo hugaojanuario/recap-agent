@@ -1,0 +1,45 @@
+[project]
+name = "recap-agent"
+version = "0.1.0"
+description = "Gera o resumo da daily a partir das sessões do Claude Code"
+readme = "README.md"
+authors = [
+    { name = "hugaojanuario" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "langchain-google-genai>=4.6.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+recap-agent = "recap_agent:main"
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
