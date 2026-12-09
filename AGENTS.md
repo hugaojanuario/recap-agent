@@ -64,9 +64,8 @@ docs/learning/   # notas de aprendizado, uma por fase
 
 Atualize esta seção ao fim de cada etapa.
 
-- **Fase 0 (Setup): concluída no código.** Projeto uv (Python 3.12), pytest, ruff e pyright configurados, `evals/dataset/` no `.gitignore` e `src/recap_agent/hello_gemini.py` criado.
-- **Pendências da Fase 0:**
-  - Testar a chamada real: `cp .env.example .env`, preencher `GOOGLE_API_KEY` e rodar `uv run python -m recap_agent.hello_gemini`. Se o modelo padrão (`gemini-2.5-flash`) não existir mais, trocar `GEMINI_MODEL` no `.env`.
+- **Fase 0 (Setup): concluída.** Projeto uv (Python 3.12), pytest, ruff e pyright configurados, `evals/dataset/` no `.gitignore` e chamada ao Gemini funcionando (`uv run python -m recap_agent.hello_gemini`, modelo `gemini-3.5-flash-lite`). Em outro PC: `cp .env.example .env` e preencher `GOOGLE_API_KEY`.
+- **Pendência da Fase 0:**
   - Escrever a nota `docs/learning/00-setup.md`.
 - **Próximo:** Fase 1, passo 1: investigar o formato dos JSONL em `~/.claude/projects/` (no PC do trabalho, onde estão as sessões reais), antes de escrever código.
 
