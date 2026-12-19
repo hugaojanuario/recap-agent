@@ -63,7 +63,7 @@ def build_graph(
     builder.add_conditional_edges(START, fan_out, ["summarize_session", "write_daily"])
     builder.add_edge("summarize_session", "write_daily")
     builder.add_edge("write_daily", END)
-    return builder.compile()
+    return builder.compile(name="recap-agent")
 
 
 def build_default_graph(model: str | None = None) -> CompiledStateGraph:
