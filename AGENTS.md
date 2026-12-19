@@ -22,7 +22,7 @@ O dono do repositório está aprendendo. Codamos juntos, uma etapa por vez.
 - LangGraph + `langchain-google-genai` (Gemini)
 - Pydantic para saídas estruturadas
 - pytest, ruff, pyright
-- Tracing: Langfuse ou LangSmith (decidir na fase 5)
+- Tracing: LangSmith (já vem com o `langchain-core`, sem dependência extra; opcional via `.env`)
 
 ## Comandos
 
@@ -33,16 +33,24 @@ uv run ruff check . && uv run ruff format .
 uv run pyright
 ```
 
-## Estrutura planejada
+## Estrutura
 
 ```
 src/recap_agent/
-  sessions.py    # leitura e filtro dos JSONL do Claude Code
-  summarize.py   # resumo de uma sessão
-  graph.py       # grafo LangGraph (map-reduce)
-  cli.py
+  sessions.py    # leitura e filtro dos JSONL do Claude Code (sem LLM)
+  git_log.py     # commits do autor durante cada sessão
+  llm.py         # fábrica do modelo Gemini
+  summarize.py   # resumo estruturado de uma sessão (map)
+  daily.py       # texto final da daily (reduce)
+  graph.py       # grafo LangGraph: map-reduce + interrupt para bloqueios
+  judge.py       # LLM-as-judge de fidelidade
+  metrics.py     # cobertura de chamados
+  evaluation.py  # casos de eval, execução e relatório por modelo
+  cli.py         # comando recap-agent
 evals/
   dataset/       # gabarito real (NÃO versionado)
+  example/       # caso sintético que roda contra tests/fixtures
+  results/       # resultados dos evals (NÃO versionado)
   run_evals.py
 tests/
   fixtures/      # sessões sintéticas para testes
@@ -64,10 +72,17 @@ docs/learning/   # notas de aprendizado, uma por fase
 
 Atualize esta seção ao fim de cada etapa.
 
-- **Fase 0 (Setup): concluída.** Projeto uv (Python 3.12), pytest, ruff e pyright configurados, `evals/dataset/` no `.gitignore` e chamada ao Gemini funcionando (`uv run python -m recap_agent.hello_gemini`, modelo `gemini-3.5-flash-lite`). Em outro PC: `cp .env.example .env` e preencher `GOOGLE_API_KEY`.
-- **Pendência da Fase 0:**
-  - Escrever a nota `docs/learning/00-setup.md`.
-- **Próximo:** Fase 1, passo 1: investigar o formato dos JSONL em `~/.claude/projects/` (no PC do trabalho, onde estão as sessões reais), antes de escrever código.
+- **Fases 0 a 7: concluídas.** Rode `uv run recap-agent` (ver README).
+- **Decisões tomadas:**
+  - Mensagem humana = `type: "user"` com `message.content` em texto e `origin.kind == "human"` (ou sem `origin` e sem tags de comando). Sessões com `entrypoint` `sdk*` são automáticas e ficam de fora.
+  - Nome do chamado: `custom-title` (`/rename`) > `ai-title` > `summary` > primeira mensagem.
+  - `<pasted_content>` e blocos de código nas mensagens são trocados por marcadores antes de ir ao LLM.
+  - Timestamps vêm em UTC; o "dia" usa o fuso local (ou `--tz`).
+  - Arquivos alterados do transcript são incompletos (edições via Bash não aparecem); por isso os commits do `git log` entram no resumo.
+- **Pendências:**
+  - Validar no PC do trabalho com sessões reais (`uv run recap-agent --dry-run` primeiro).
+  - Montar `evals/dataset/` com dailies reais e rodar `uv run python evals/run_evals.py`.
+  - Escrever as notas em `docs/learning/`.
 
 ## Regras de dados (obrigatório)
 
