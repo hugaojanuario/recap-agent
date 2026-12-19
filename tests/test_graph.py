@@ -1,11 +1,11 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from langchain_core.runnables import RunnableConfig, RunnableLambda
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from recap_agent.daily import DailyInput
-from recap_agent.graph import NO_SESSIONS_DAILY, build_graph
+from recap_agent.graph import NO_SESSIONS_DAILY, build_graph, make_checkpointer
 from recap_agent.sessions import Session, UserMessage
 from recap_agent.summarize import SessionSummary
 
@@ -60,12 +60,13 @@ def _blocker_writer(daily_input: DailyInput) -> str:
     )
 
 
-def test_graph_pauses_to_ask_blockers_and_resumes() -> None:
+def test_graph_pauses_to_ask_blockers_and_resumes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LANGGRAPH_STRICT_MSGPACK", "true")
     graph = build_graph(
         RunnableLambda(_fake_summarizer),
         RunnableLambda(_blocker_writer),
         ask_blockers=True,
-        checkpointer=InMemorySaver(),
+        checkpointer=make_checkpointer(),
     )
     config: RunnableConfig = {"configurable": {"thread_id": "t1"}}
     sessions = [_session("ABC-1", 0), _session("ABC-2", 2)]

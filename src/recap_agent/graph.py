@@ -3,6 +3,8 @@ from typing import Annotated, TypedDict
 
 from langchain_core.runnables import Runnable
 from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Send, interrupt
@@ -10,7 +12,7 @@ from pydantic import BaseModel
 
 from recap_agent.daily import DailyInput, build_writer
 from recap_agent.llm import make_model
-from recap_agent.sessions import Session
+from recap_agent.sessions import Commit, Session, UserMessage
 from recap_agent.summarize import SessionSummary, build_summarizer
 
 NO_SESSIONS_DAILY = "Nenhuma sessão do Claude Code encontrada no dia."
@@ -30,6 +32,12 @@ class RecapState(TypedDict, total=False):
 
 class SummaryTask(TypedDict):
     session: Session
+
+
+def make_checkpointer() -> InMemorySaver:
+    state_types = [Session, UserMessage, Commit, SessionSummary, SessionRecap]
+    allowed = [(cls.__module__, cls.__name__) for cls in state_types]
+    return InMemorySaver(serde=JsonPlusSerializer(allowed_msgpack_modules=allowed))
 
 
 def ordered_summaries(state: RecapState) -> list[SessionSummary]:
