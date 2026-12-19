@@ -1,12 +1,13 @@
 import json
 import re
 from collections.abc import Iterator
-from datetime import date, datetime, timedelta, tzinfo
+from datetime import date, datetime, time, timedelta, tzinfo
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
 
+DEFAULT_PROJECTS_DIR = Path.home() / ".claude" / "projects"
 FILE_EDIT_TOOLS = {"Edit", "MultiEdit", "Write", "NotebookEdit"}
 COMMAND_TAG_PREFIXES = ("<bash-", "<command-", "<local-command-", "<system-reminder", "<task-")
 MAX_MESSAGE_CHARS = 1500
@@ -41,6 +42,24 @@ class Session(BaseModel):
 def last_business_day(today: date) -> date:
     days_back = {0: 3, 6: 2}.get(today.weekday(), 1)
     return today - timedelta(days=days_back)
+
+
+def iter_session_files(projects_dir: Path) -> Iterator[Path]:
+    yield from sorted(projects_dir.glob("*/*.jsonl"))
+
+
+def load_sessions(
+    day: date, projects_dir: Path = DEFAULT_PROJECTS_DIR, tz: tzinfo | None = None
+) -> list[Session]:
+    day_start = datetime.combine(day, time.min, tzinfo=tz).astimezone()
+    sessions = []
+    for path in iter_session_files(projects_dir):
+        if datetime.fromtimestamp(path.stat().st_mtime).astimezone() < day_start:
+            continue
+        session = parse_session(path, day, tz)
+        if session is not None:
+            sessions.append(session)
+    return sorted(sessions, key=lambda session: session.started_at)
 
 
 def clean_user_text(text: str) -> str:
