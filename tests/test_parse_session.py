@@ -64,3 +64,9 @@ def test_clean_user_text_redacts_pastes_and_code() -> None:
     text = 'veja\n<pasted_content id="a">\nsecret\n</pasted_content id="a">\n```\ncode\n```'
 
     assert clean_user_text(text) == "veja\n[pasted content omitted]\n[code omitted]"
+
+
+def test_ignores_automated_sdk_sessions() -> None:
+    path = FIXTURES / "33333333-aaaa-bbbb-cccc-000000000003.jsonl"
+
+    assert parse_session(path, date(2026, 12, 8), UTC) is None

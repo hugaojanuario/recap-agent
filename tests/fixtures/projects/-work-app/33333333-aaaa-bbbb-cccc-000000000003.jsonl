@@ -1,0 +1,1 @@
+{"type":"user","entrypoint":"sdk-cli","promptSource":"sdk","cwd":"/work/app","isSidechain":false,"timestamp":"2026-12-08T19:00:00.000Z","message":{"role":"user","content":"Generate a short git branch name"}}

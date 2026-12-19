@@ -145,7 +145,7 @@ def _local_timestamp(entry: dict[str, Any], tz: tzinfo | None) -> datetime | Non
 
 
 def _human_text(entry: dict[str, Any]) -> str | None:
-    if entry.get("isMeta"):
+    if entry.get("isMeta") or str(entry.get("entrypoint", "")).startswith("sdk"):
         return None
     origin = entry.get("origin")
     if isinstance(origin, dict) and origin.get("kind") != "human":

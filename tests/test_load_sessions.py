@@ -14,6 +14,7 @@ def test_ignores_subagent_files() -> None:
     assert names == [
         "11111111-aaaa-bbbb-cccc-000000000001.jsonl",
         "22222222-aaaa-bbbb-cccc-000000000002.jsonl",
+        "33333333-aaaa-bbbb-cccc-000000000003.jsonl",
     ]
 
 
