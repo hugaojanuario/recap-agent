@@ -4,9 +4,8 @@ from zoneinfo import ZoneInfo
 
 from recap_agent.evaluation import DATASET_DIR, load_cases, run_case
 from recap_agent.git_log import attach_commits
-from recap_agent.llm import make_model
+from recap_agent.graph import build_default_graph
 from recap_agent.sessions import DEFAULT_PROJECTS_DIR, Session
-from recap_agent.summarize import build_summarizer
 
 
 def main() -> None:
@@ -17,11 +16,10 @@ def main() -> None:
     parser.add_argument("--model", default=None)
     args = parser.parse_args()
 
-    summarizer = build_summarizer(make_model(args.model))
+    graph = build_default_graph(args.model)
 
     def generate(sessions: list[Session]) -> str:
-        summaries = summarizer.batch(attach_commits(sessions))
-        return "\n".join(f"{s.ticket}: {s.done}" for s in summaries)
+        return graph.invoke({"sessions": attach_commits(sessions)})["daily"]
 
     cases = load_cases(args.dataset)
     if not cases:

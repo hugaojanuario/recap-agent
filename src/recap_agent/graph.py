@@ -7,9 +7,10 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Send
 from pydantic import BaseModel
 
-from recap_agent.daily import DailyInput
+from recap_agent.daily import DailyInput, build_writer
+from recap_agent.llm import make_model
 from recap_agent.sessions import Session
-from recap_agent.summarize import SessionSummary
+from recap_agent.summarize import SessionSummary, build_summarizer
 
 NO_SESSIONS_DAILY = "Nenhuma sessão do Claude Code encontrada no dia."
 
@@ -63,3 +64,8 @@ def build_graph(
     builder.add_edge("summarize_session", "write_daily")
     builder.add_edge("write_daily", END)
     return builder.compile()
+
+
+def build_default_graph(model: str | None = None) -> CompiledStateGraph:
+    chat_model = make_model(model)
+    return build_graph(build_summarizer(chat_model), build_writer(chat_model))
