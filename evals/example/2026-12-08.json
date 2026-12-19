@@ -1,0 +1,5 @@
+{
+  "day": "2026-12-08",
+  "tickets": ["ABC-123", "relatório de vendas"],
+  "reference": "Ontem corrigi o erro 500 do login (ABC-123) e ajustei o filtro de data do relatório de vendas."
+}

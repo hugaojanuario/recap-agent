@@ -1,0 +1,14 @@
+{"type":"ai-title","aiTitle":"Fix login bug","sessionId":"11111111-aaaa-bbbb-cccc-000000000001"}
+{"type":"custom-title","customTitle":"ABC-123 corrigir login","sessionId":"11111111-aaaa-bbbb-cccc-000000000001"}
+{"type":"user","origin":{"kind":"human"},"cwd":"/work/app","gitBranch":"feat/abc-123","isSidechain":false,"timestamp":"2026-12-08T12:00:00.000Z","message":{"role":"user","content":"investigar erro 500 no login"}}
+{"type":"assistant","cwd":"/work/app","isSidechain":false,"timestamp":"2026-12-08T12:01:00.000Z","message":{"role":"assistant","content":[{"type":"text","text":"SECRET ASSISTANT TEXT"},{"type":"tool_use","name":"Bash","input":{"command":"cat src/login.py"}}]}}
+{"type":"user","cwd":"/work/app","isSidechain":false,"timestamp":"2026-12-08T12:01:05.000Z","message":{"role":"user","content":[{"type":"tool_result","content":"def secret_company_code(): pass"}]}}
+{"type":"assistant","cwd":"/work/app","isSidechain":false,"timestamp":"2026-12-08T12:05:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","name":"Edit","input":{"file_path":"/work/app/src/login.py","old_string":"a","new_string":"b"}}]}}
+{"type":"user","origin":{"kind":"human"},"cwd":"/work/app","isSidechain":false,"timestamp":"2026-12-08T12:10:00.000Z","message":{"role":"user","content":"deu esse erro:\n<pasted_content id=\"x1\">\nTraceback secret_company_code\n</pasted_content id=\"x1\">\ne tambem\n```python\nprint('secret')\n```\nfim"}}
+{"type":"user","cwd":"/work/app","isSidechain":false,"timestamp":"2026-12-08T12:11:00.000Z","message":{"role":"user","content":"<bash-input>ls</bash-input>"}}
+{"type":"user","origin":{"kind":"human"},"cwd":"/work/app","isSidechain":true,"timestamp":"2026-12-08T12:12:00.000Z","message":{"role":"user","content":"sidechain prompt"}}
+{"type":"user","isMeta":true,"cwd":"/work/app","isSidechain":false,"timestamp":"2026-12-08T12:13:00.000Z","message":{"role":"user","content":"meta message"}}
+{"type":"assistant","cwd":"/work/app","isSidechain":false,"timestamp":"2026-12-08T12:30:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","name":"Write","input":{"file_path":"/work/app/tests/test_login.py","content":"secret"}}]}}
+{"type":"file-history-delta","trackingPath":"src/login.py","timestamp":"2026-12-08T12:31:00.000Z"}
+{"type":"user","origin":{"kind":"human"},"cwd":"/work/app","isSidechain":false,"timestamp":"2026-12-09T13:00:00.000Z","message":{"role":"user","content":"mensagem do dia seguinte"}}
+not a json line

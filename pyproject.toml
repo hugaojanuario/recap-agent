@@ -9,12 +9,13 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "langchain-google-genai>=4.6.0",
+    "langgraph>=1.3.5",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
 ]
 
 [project.scripts]
-recap-agent = "recap_agent:main"
+recap-agent = "recap_agent.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
@@ -35,7 +36,7 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "evals"]
 pythonVersion = "3.12"
 typeCheckingMode = "standard"
 venvPath = "."
