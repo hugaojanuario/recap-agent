@@ -2,6 +2,7 @@ from datetime import UTC, date
 from pathlib import Path
 
 from recap_agent.evaluation import load_cases, run_case
+from recap_agent.judge import FaithfulnessVerdict
 from recap_agent.sessions import Session
 
 ROOT = Path(__file__).parent.parent
@@ -26,3 +27,18 @@ def test_run_case_scores_generated_text() -> None:
     assert result.sessions == 2
     assert result.coverage.score == 0.5
     assert result.coverage.missing == ["relatório de vendas"]
+
+
+def test_run_case_calls_judge_with_sessions_and_output() -> None:
+    [case] = load_cases(ROOT / "evals" / "example")
+    seen: list[tuple[int, str]] = []
+
+    def judge(sessions: list[Session], output: str) -> FaithfulnessVerdict:
+        seen.append((len(sessions), output))
+        return FaithfulnessVerdict(total_claims=2, unsupported_claims=["x"])
+
+    result = run_case(case, lambda sessions: "daily", FIXTURES, UTC, judge)
+
+    assert seen == [(2, "daily")]
+    assert result.faithfulness is not None
+    assert result.faithfulness.score == 0.5
