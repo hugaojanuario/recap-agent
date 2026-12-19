@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-recap-agent = "recap_agent:main"
+recap-agent = "recap_agent.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
