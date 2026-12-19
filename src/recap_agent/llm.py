@@ -13,4 +13,4 @@ def model_name(override: str | None = None) -> str:
 
 
 def make_model(override: str | None = None) -> BaseChatModel:
-    return ChatGoogleGenerativeAI(model=model_name(override), temperature=0)
+    return ChatGoogleGenerativeAI(model=model_name(override))
