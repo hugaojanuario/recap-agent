@@ -224,3 +224,6 @@ __marimo__/
 
 # Dados reais (ver regras de dados no AGENTS.md)
 evals/dataset/
+
+# Resultados de evals (contêm dailies geradas a partir de dados reais)
+evals/results/
