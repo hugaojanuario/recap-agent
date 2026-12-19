@@ -2,9 +2,10 @@ import operator
 from typing import Annotated, TypedDict
 
 from langchain_core.runnables import Runnable
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
-from langgraph.types import Send
+from langgraph.types import Send, interrupt
 from pydantic import BaseModel
 
 from recap_agent.daily import DailyInput, build_writer
@@ -39,6 +40,8 @@ def ordered_summaries(state: RecapState) -> list[SessionSummary]:
 def build_graph(
     summarizer: Runnable[Session, SessionSummary],
     writer: Runnable[DailyInput, str],
+    ask_blockers: bool = False,
+    checkpointer: BaseCheckpointSaver | None = None,
 ) -> CompiledStateGraph:
     def fan_out(state: RecapState) -> list[Send] | str:
         sessions = state.get("sessions", [])
@@ -49,6 +52,11 @@ def build_graph(
     def summarize_session(state: SummaryTask) -> RecapState:
         summary = summarizer.invoke(state["session"])
         return {"recaps": [SessionRecap(session=state["session"], summary=summary)]}
+
+    def ask_human_for_blockers(state: RecapState) -> RecapState:
+        tickets = list(dict.fromkeys(summary.ticket for summary in ordered_summaries(state)))
+        answers: dict[str, str] = interrupt({"tickets": tickets})
+        return {"blockers": {ticket: text for ticket, text in answers.items() if text.strip()}}
 
     def write_daily(state: RecapState) -> RecapState:
         summaries = ordered_summaries(state)
@@ -61,11 +69,22 @@ def build_graph(
     builder.add_node("summarize_session", summarize_session)
     builder.add_node("write_daily", write_daily)
     builder.add_conditional_edges(START, fan_out, ["summarize_session", "write_daily"])
-    builder.add_edge("summarize_session", "write_daily")
+    if ask_blockers:
+        builder.add_node("ask_blockers", ask_human_for_blockers)
+        builder.add_edge("summarize_session", "ask_blockers")
+        builder.add_edge("ask_blockers", "write_daily")
+    else:
+        builder.add_edge("summarize_session", "write_daily")
     builder.add_edge("write_daily", END)
-    return builder.compile(name="recap-agent")
+    return builder.compile(checkpointer=checkpointer, name="recap-agent")
 
 
-def build_default_graph(model: str | None = None) -> CompiledStateGraph:
+def build_default_graph(
+    model: str | None = None,
+    ask_blockers: bool = False,
+    checkpointer: BaseCheckpointSaver | None = None,
+) -> CompiledStateGraph:
     chat_model = make_model(model)
-    return build_graph(build_summarizer(chat_model), build_writer(chat_model))
+    return build_graph(
+        build_summarizer(chat_model), build_writer(chat_model), ask_blockers, checkpointer
+    )

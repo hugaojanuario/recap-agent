@@ -1,6 +1,8 @@
 from datetime import UTC, datetime, timedelta
 
-from langchain_core.runnables import RunnableLambda
+from langchain_core.runnables import RunnableConfig, RunnableLambda
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
 
 from recap_agent.daily import DailyInput
 from recap_agent.graph import NO_SESSIONS_DAILY, build_graph
@@ -50,3 +52,29 @@ def test_graph_summarizes_every_session_in_start_order() -> None:
 
 def test_graph_without_sessions() -> None:
     assert _graph().invoke({"sessions": []})["daily"] == NO_SESSIONS_DAILY
+
+
+def _blocker_writer(daily_input: DailyInput) -> str:
+    return " | ".join(
+        f"{s.ticket}={daily_input.blockers.get(s.ticket, '-')}" for s in daily_input.summaries
+    )
+
+
+def test_graph_pauses_to_ask_blockers_and_resumes() -> None:
+    graph = build_graph(
+        RunnableLambda(_fake_summarizer),
+        RunnableLambda(_blocker_writer),
+        ask_blockers=True,
+        checkpointer=InMemorySaver(),
+    )
+    config: RunnableConfig = {"configurable": {"thread_id": "t1"}}
+    sessions = [_session("ABC-1", 0), _session("ABC-2", 2)]
+
+    paused = graph.invoke({"sessions": sessions}, config)
+
+    [pending] = paused["__interrupt__"]
+    assert pending.value == {"tickets": ["ABC-1", "ABC-2"]}
+
+    result = graph.invoke(Command(resume={"ABC-1": "sem acesso ao banco", "ABC-2": " "}), config)
+
+    assert result["daily"] == "ABC-1=sem acesso ao banco | ABC-2=-"
